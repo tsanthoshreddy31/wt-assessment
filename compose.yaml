@@ -1,0 +1,71 @@
+services:
+  resume:
+    image: ghcr.io/${GHCR_OWNER:-tsanthoshreddy31}/wt-assessment/resume:${IMAGE_TAG:-latest}
+    build:
+      context: ./assignments/resume
+    container_name: wt-lab-resume
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3030/')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      - wt-lab
+
+  form:
+    image: ghcr.io/${GHCR_OWNER:-tsanthoshreddy31}/wt-assessment/form:${IMAGE_TAG:-latest}
+    build:
+      context: ./assignments/form
+    container_name: wt-lab-form
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD-SHELL", "php -r 'exit(@file_get_contents(\"http://127.0.0.1:8080/\") === false ? 1 : 0);'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - wt-lab
+
+  caddy:
+    image: docker.io/library/caddy:2-alpine
+    container_name: wt-lab-caddy
+    restart: unless-stopped
+    depends_on:
+      resume:
+        condition: service_healthy
+      form:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro,Z
+      - caddy_data:/data
+      - caddy_config:/config
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - wt-lab
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  wt-lab:
+    driver: bridge

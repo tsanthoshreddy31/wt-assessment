@@ -1,0 +1,24 @@
+[Unit]
+Description=Caddy reverse proxy with automatic HTTPS
+After=network-online.target resume.service form.service
+Requires=resume.service form.service
+
+[Container]
+Image=docker.io/library/caddy:2-alpine
+ContainerName=wt-lab-caddy
+Network=wt-lab.network
+AutoUpdate=registry
+Environment=DOMAIN=localhost
+PublishPort=80:80
+PublishPort=443:443
+PublishPort=443:443/udp
+Volume=%E/wt-lab/Caddyfile:/etc/caddy/Caddyfile:ro,Z
+Volume=caddy-data.volume:/data
+Volume=caddy-config.volume:/config
+NoNewPrivileges=true
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,23 @@
+[Unit]
+Description=wt-lab Tech Club Registration PHP app
+After=network-online.target
+
+[Container]
+Image=ghcr.io/tsanthoshreddy31/wt-assessment/form:latest
+ContainerName=wt-lab-form
+Network=wt-lab.network
+NetworkAlias=form
+AutoUpdate=registry
+DropCapability=ALL
+NoNewPrivileges=true
+HealthCmd=php -r 'exit(@file_get_contents("http://127.0.0.1:8080/") === false ? 1 : 0);'
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=10s
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

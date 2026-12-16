@@ -1,0 +1,21 @@
+# Set DOMAIN in your environment (e.g. DOMAIN=example.com) for automatic Let's Encrypt HTTPS.
+# Defaults to localhost using Caddy's internal local CA.
+{$DOMAIN:localhost} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	redir /form /form/ 308
+
+	handle_path /form/* {
+		reverse_proxy form:8080
+	}
+
+	handle {
+		reverse_proxy resume:3030
+	}
+}

@@ -1,0 +1,24 @@
+[Unit]
+Description=wt-lab Resume and Portfolio static server
+After=network-online.target
+
+[Container]
+Image=ghcr.io/tsanthoshreddy31/wt-assessment/resume:latest
+ContainerName=wt-lab-resume
+Network=wt-lab.network
+NetworkAlias=resume
+AutoUpdate=registry
+ReadOnly=true
+DropCapability=ALL
+NoNewPrivileges=true
+HealthCmd=python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3030/')"
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=5s
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
